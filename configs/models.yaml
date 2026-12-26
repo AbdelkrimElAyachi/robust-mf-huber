@@ -1,0 +1,49 @@
+# Settings used in every experiment. Chosen on ML-1M VALIDATION (never on test);
+# all the runs behind these choices are in results/tuning_*.json.
+
+popularity-count:
+  mode: count
+
+popularity-positive:
+  mode: positive
+
+item_knn:          # best validation NDCG@10 (0.137)
+  k: 50
+  min_common: 5
+  shrinkage: 100
+  centered: false
+  ranking: sum
+
+mf:                # squared loss
+  # Not the highest validation NDCG@10. Models stopped after about one pass get
+  # 0.103 against 0.093 here, but they have hardly learned from the ratings
+  # (RMSE 1.01 against 0.87), so they cannot show what noise does to learning.
+  k: 32
+  reg: 0.01
+  lr: 0.002
+  epochs: 5
+  batch_size: 4096
+
+huber_mf:          # one delta for everyone; every other setting is the same as mf
+  # Best mean validation NDCG@10 over 0% and 20% noise (results/tuning_huber_ml-1m.json).
+  delta: 0.5
+  k: 32
+  reg: 0.01
+  lr: 0.002
+  epochs: 5
+  batch_size: 4096
+
+adaptive_huber_mf: # one delta per user; every other setting is the same as huber_mf
+  # Best mean validation NDCG@10 over 0% and 20% noise among 5 values of c
+  # (results/tuning_adaptive_ml-1m.json). It ties with huber_mf there.
+  c: 0.45
+  delta: 0.5       # for short profiles and during the warm-up
+  delta_min: 0.1   # delta_min, delta_max, n_min and warmup were not tuned
+  delta_max: 2.0
+  n_min: 20
+  warmup: 1
+  k: 32
+  reg: 0.01
+  lr: 0.002
+  epochs: 5
+  batch_size: 4096
